@@ -9,7 +9,8 @@ class MuiGridResponse
     public function __construct(
         public readonly int $rowCount,
         public array $rows,
-    ) {}
+    ) {
+    }
 
     public function toArray(): array
     {
