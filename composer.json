@@ -1,0 +1,30 @@
+{
+    "name": "flytachi/winter-mui-data-grid",
+    "description": "Server-side MUI DataGrid adapter for Winter Framework — pagination, filtering, sorting and column visibility out of the box.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["winter", "mui", "datagrid", "pagination", "server-side", "filter", "sort"],
+    "homepage": "https://winterframe.net",
+    "support": {
+        "source": "https://github.com/flytachi/winter-mui-data-grid",
+        "docs": "https://winterframe.net/docs/mui-data-grid"
+    },
+    "autoload": {
+        "psr-4": {
+            "Flytachi\\Winter\\MuiDataGrid\\": "src/"
+        }
+    },
+    "require": {
+        "php": ">=8.3",
+        "flytachi/winter-kernel": "^2.0"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "@stable"
+    },
+    "authors": [
+        {
+            "name": "Flytachi",
+            "email": "jasur.rakhmatov03@gmail.com"
+        }
+    ]
+}
