@@ -125,10 +125,8 @@ class MuiGridWrapper
 
         if ($repo->getSql('binds')) {
             $method = method_exists($stmt, 'bindTypedValue') ? 'bindTypedValue' : 'bindValue';
-            foreach ($repo->getSql('binds') as $hash => $value) {
-                foreach ($repo->getSql('binds') as $bind) {
-                    $stmt->{$method}($bind->getName(), $bind->getValue());
-                }
+            foreach ($repo->getSql('binds') as $bind) {
+                $stmt->{$method}($bind->getName(), $bind->getValue());
             }
         }
 
