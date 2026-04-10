@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid;
 
+use Flytachi\Winter\Cdo\Connection\CDOStatement;
 use Flytachi\Winter\Cdo\Qb;
 use Flytachi\Winter\Edo\Entity\RepositoryInterface;
 
@@ -120,16 +121,19 @@ class MuiGridWrapper
     private static function countRecords(RepositoryInterface $repo): int
     {
         $sql = self::prepareCountSql($repo->buildSql());
-        $stmt = $repo->db()->prepare($sql);
+        $stmt = new CDOStatement($repo->db()->prepare($sql));
 
         if ($repo->getSql('binds')) {
+            $method = method_exists($stmt, 'bindTypedValue') ? 'bindTypedValue' : 'bindValue';
             foreach ($repo->getSql('binds') as $hash => $value) {
-                $stmt->bindValue($hash, $value);
+                foreach ($repo->getSql('binds') as $bind) {
+                    $stmt->{$method}($bind->getName(), $bind->getValue());
+                }
             }
         }
 
-        $stmt->execute();
-        return (int) $stmt->fetchColumn();
+        $stmt->getStmt()->execute();
+        return (int) $stmt->getStmt()->fetchColumn();
     }
 
     private static function prepareCountSql(string $sql): string

@@ -226,7 +226,7 @@ class MuiGridRequest extends RequestObject
         return match ($item->operator) {
             // String
             MGOperator::CONTAINS     => Qb::like($field, "%$value%", true),
-            MGOperator::NOT_CONTAINS => Qb::likeNot($field, "%$value%", true),
+            MGOperator::NOT_CONTAINS => Qb::notLike($field, "%$value%", true),
             MGOperator::STARTS_WITH  => Qb::like($field, "$value%", true),
             MGOperator::ENDS_WITH    => Qb::like($field, "%$value", true),
             // Equality
@@ -234,9 +234,9 @@ class MuiGridRequest extends RequestObject
             MGOperator::NOT, MGOperator::NEQ                   => Qb::neq($field, $value),
             // Numeric / comparison
             MGOperator::GT, MGOperator::AFTER        => Qb::gt($field, $value),
-            MGOperator::GTE, MGOperator::ON_OR_AFTER => Qb::geq($field, $value),
+            MGOperator::GTE, MGOperator::ON_OR_AFTER => Qb::gte($field, $value),
             MGOperator::LT, MGOperator::BEFORE       => Qb::lt($field, $value),
-            MGOperator::LTE, MGOperator::ON_OR_BEFORE => Qb::leq($field, $value),
+            MGOperator::LTE, MGOperator::ON_OR_BEFORE => Qb::lte($field, $value),
             // Set
             MGOperator::IS_ANY_OF => Qb::in($field, (array) $value),
             // Null checks
