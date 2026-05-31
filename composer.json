@@ -1,6 +1,6 @@
 {
     "name": "flytachi/winter-mui-data-grid",
-    "description": "Server-side MUI DataGrid adapter for Winter Framework — pagination, filtering, sorting and column visibility out of the box.",
+    "description": "Server-side MUI DataGrid adapter for Winter Framework (K2) — declarative schema: pagination, filtering, sorting and column whitelisting out of the box.",
     "type": "library",
     "license": "MIT",
     "keywords": ["winter", "mui", "datagrid", "pagination", "server-side", "filter", "sort"],
@@ -15,8 +15,8 @@
         }
     },
     "require": {
-        "php": ">=8.3",
-        "flytachi/winter-kernel": "^2.0"
+        "php": ">=8.4",
+        "flytachi/winter-kernel": "^3.0"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "@stable"

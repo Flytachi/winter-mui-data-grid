@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid\Entity;
 
+/**
+ * One MUI DataGrid filter instruction: `{ field, operator, value }`.
+ *
+ * Hydrated natively by the K2 request layer — `operator` is a backed enum
+ * cast directly from the incoming string (K2 throws a RequestException on an
+ * unknown operator value).
+ */
 readonly class MGFilterItem
 {
-    public ?MGOperator $operator;
-
     public function __construct(
         public string $field = '',
-        string $operator = 'contains',
+        public MGOperator $operator = MGOperator::CONTAINS,
         public mixed $value = null,
     ) {
-        $this->operator = MGOperator::tryFrom($operator);
-    }
-
-    public static function fromArray(array $input): self
-    {
-        return new self(
-            field: $input['field'] ?? '',
-            operator: $input['operator'] ?? 'contains',
-            value: $input['value'] ?? null,
-        );
     }
 }

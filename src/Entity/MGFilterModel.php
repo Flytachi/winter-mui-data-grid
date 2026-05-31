@@ -4,22 +4,30 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid\Entity;
 
+use Flytachi\Winter\K2\Http\Request\Validation\In;
+use Flytachi\Winter\K2\Http\Request\Validation\ListOf;
+
+/**
+ * MUI DataGrid filter model: `{ logicOperator, items: [...] }`.
+ *
+ * `items` is hydrated as a list of {@see MGFilterItem} via K2's `#[ListOf]`
+ * (each element validated inline). `logicOperator` is `and` (default) or `or`.
+ */
 readonly class MGFilterModel
 {
-    /** @var MGFilterItem[] */
-    public array $items;
-    public string $logicOperator;
+    /** @param MGFilterItem[] $items */
+    public function __construct(
+        #[ListOf(MGFilterItem::class)]
+        public array $items = [],
 
-    public function __construct(array $data = [])
+        #[In(['and', 'AND', 'or', 'OR'])]
+        public string $logicOperator = 'and',
+    ) {
+    }
+
+    /** True when items should be combined with OR (default is AND). */
+    public function isOr(): bool
     {
-        $this->logicOperator = strtolower($data['logicOperator'] ?? 'and');
-
-        $items = [];
-        foreach ($data['items'] ?? [] as $item) {
-            if (is_array($item)) {
-                $items[] = MGFilterItem::fromArray($item);
-            }
-        }
-        $this->items = $items;
+        return strtolower($this->logicOperator) === 'or';
     }
 }
