@@ -19,7 +19,6 @@ readonly class MGFilterModel
     public function __construct(
         #[ListOf(MGFilterItem::class)]
         public array $items = [],
-
         #[In(['and', 'AND', 'or', 'OR'])]
         public string $logicOperator = 'and',
     ) {

@@ -42,13 +42,10 @@ class MuiGridRequest
     public function __construct(
         #[Min(0)]
         public readonly int $page = 0,
-
         #[Min(1), Max(10000)]
         public readonly int $pageSize = 20,
-
         #[ListOf(MGSortItem::class)]
         public readonly array $sortModel = [],
-
         #[Valid]
         public readonly MGFilterModel $filterModel = new MGFilterModel(),
     ) {

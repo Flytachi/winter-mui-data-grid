@@ -16,7 +16,6 @@ readonly class MGSortItem
 {
     public function __construct(
         public string $field = '',
-
         #[In(['asc', 'ASC', 'desc', 'DESC'])]
         public string $sort = 'asc',
     ) {
