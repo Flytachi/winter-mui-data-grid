@@ -17,7 +17,7 @@ use Flytachi\Winter\MuiDataGrid\Schema\GridSchema;
  * from the schema, then delegates pagination + total count to the framework's
  * {@see Paginator::repo()} (single source of truth for the COUNT query).
  *
- * ```php
+ * ```
  * $repo = ProductRepository::instance('p')
  *     ->select('p.id, p.name, c.name category_name')
  *     ->joinLeft(CategoryRepository::instance('c'), 'c.id = p.category_id')

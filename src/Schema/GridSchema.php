@@ -16,7 +16,7 @@ use Flytachi\Winter\MuiDataGrid\MuiGridException;
  * sort by. Anything the request references that is not declared (or not enabled
  * for that operation) is either rejected (filter) or ignored (sort).
  *
- * ```php
+ * ```
  * $schema = GridSchema::make(
  *     GridColumn::for('id',   'p.id')->filterable(FilterType::Number)->sortable(),
  *     GridColumn::for('name', 'p.name')->filterable(FilterType::String)->sortable(),

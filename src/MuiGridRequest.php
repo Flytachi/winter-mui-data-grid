@@ -19,7 +19,7 @@ use Flytachi\Winter\MuiDataGrid\Entity\MGSortItem;
  * parsing. Extend this in your module to add domain query params (e.g.
  * `categoryId`, `brandId`) alongside the grid envelope.
  *
- * ```php
+ * ```
  * class ProductGridRequest extends MuiGridRequest
  * {
  *     public function __construct(

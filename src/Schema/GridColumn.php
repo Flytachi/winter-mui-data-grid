@@ -16,7 +16,7 @@ use Flytachi\Winter\MuiDataGrid\MuiGridException;
  * gate) and/or sorted (optionally by a custom SQL expression).
  *
  * Fluent builder:
- * ```php
+ * ```
  * GridColumn::for('name', 'p.name')
  *     ->filterable(FilterType::String)
  *     ->sortable();
