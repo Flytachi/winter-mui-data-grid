@@ -16,7 +16,7 @@ readonly class MGFilterItem
     public function __construct(
         public string $field = '',
         public MGOperator $operator = MGOperator::CONTAINS,
-        public mixed $value = null,
+        public array|string|int|float|null $value = null,
     ) {
     }
 }
