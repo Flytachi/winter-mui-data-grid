@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid;
 
-use Flytachi\Winter\K2\Http\Request\Validation\ListOf;
-use Flytachi\Winter\K2\Http\Request\Validation\Max;
-use Flytachi\Winter\K2\Http\Request\Validation\Min;
-use Flytachi\Winter\K2\Http\Request\Validation\Valid;
+use Flytachi\Winter\Kernel\Http\Request\Validation\ListOf;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Max;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Min;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Valid;
 use Flytachi\Winter\MuiDataGrid\Entity\MGFilterModel;
 use Flytachi\Winter\MuiDataGrid\Entity\MGSortItem;
 
 /**
  * Parsed MUI DataGrid request — pagination, sort model and filter model.
  *
- * Hydrated natively by the K2 request layer: `sortModel` via `#[ListOf]`,
+ * Hydrated natively by the Winter request layer: `sortModel` via `#[ListOf]`,
  * `filterModel` as a nested DTO (validated via `#[Valid]`). No manual array
  * parsing. Extend this in your module to add domain query params (e.g.
  * `categoryId`, `brandId`) alongside the grid envelope.

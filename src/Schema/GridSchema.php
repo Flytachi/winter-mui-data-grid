@@ -30,6 +30,8 @@ final class GridSchema
 
     private ?string $defaultOrder = null;
 
+    private TextMatch $textMatch = TextMatch::Auto;
+
     private function __construct(GridColumn ...$columns)
     {
         foreach ($columns as $column) {
@@ -50,18 +52,47 @@ final class GridSchema
     }
 
     /**
+     * Pin how the case-insensitive string operators render for this schema.
+     *
+     * The default is {@see TextMatch::Auto} — {@see \Flytachi\Winter\MuiDataGrid\MuiGrid::wrap()}
+     * resolves it from the repository's database driver. Set it explicitly to
+     * skip detection, or when the detected mode is wrong for your collation.
+     */
+    public function textMatch(TextMatch $mode): self
+    {
+        $this->textMatch = $mode;
+        return $this;
+    }
+
+    /** The configured mode, still possibly {@see TextMatch::Auto}. */
+    public function textMatchMode(): TextMatch
+    {
+        return $this->textMatch;
+    }
+
+    /**
      * Builds the WHERE condition from the filter model.
      *
      * Unknown or non-filterable fields raise a {@see MuiGridException}; the
      * type gate inside {@see GridColumn::resolveFilter()} rejects disallowed
      * operators. Returns {@see Qb::empty()} when nothing effective remains.
      *
+     * @param MGFilterModel $model Filter model from the request.
+     * @param TextMatch|null $textMatch Resolved dialect mode; null uses the schema's own.
+     *                                  When that is still {@see TextMatch::Auto} — this was
+     *                                  called directly, with no repository to detect from —
+     *                                  it degrades to the portable {@see TextMatch::Lower}.
      * @throws MuiGridException
      */
-    public function buildWhere(MGFilterModel $model): Qb
+    public function buildWhere(MGFilterModel $model, ?TextMatch $textMatch = null): Qb
     {
         if (empty($model->items)) {
             return Qb::empty();
+        }
+
+        $mode = $textMatch ?? $this->textMatch;
+        if ($mode === TextMatch::Auto) {
+            $mode = TextMatch::Lower;
         }
 
         $conditions = [];
@@ -70,7 +101,7 @@ final class GridSchema
             if ($column === null) {
                 throw new MuiGridException("Column '$item->field' is not allowed for filtering");
             }
-            $cond = $column->resolveFilter($item);
+            $cond = $column->resolveFilter($item, $mode);
             if ($cond !== null) {
                 $conditions[] = $cond;
             }

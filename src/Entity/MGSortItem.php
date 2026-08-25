@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid\Entity;
 
-use Flytachi\Winter\K2\Http\Request\Validation\In;
+use Flytachi\Winter\Kernel\Http\Request\Validation\In;
 
 /**
  * One MUI DataGrid sort instruction: `{ field, sort }`.
  *
- * Hydrated natively by the K2 request layer (constructor-promoted DTO),
+ * Hydrated natively by the Winter request layer (constructor-promoted DTO),
  * so no manual array parsing is needed.
  */
 readonly class MGSortItem

@@ -5,7 +5,7 @@
 [![PHP](https://img.shields.io/badge/php-%3E%3D8.4-blue.svg)](https://www.php.net)
 
 Server-side adapter that connects [MUI X DataGrid](https://mui.com/x/react-data-grid/)
-to the [Winter Framework](https://winterframe.net) (K2).
+to the [Winter Framework](https://winterframe.net).
 
 You declare a **column schema** — which fields may be filtered and sorted, and how
 they map to SQL. The library takes the grid's request (page, sort model, filter
@@ -28,13 +28,40 @@ return MuiGrid::wrap($repo, $request, $schema)->toArray();
 ## Requirements
 
 - PHP >= 8.4
-- [flytachi/winter-kernel](https://packagist.org/packages/flytachi/winter-kernel) ^3.0
+- [flytachi/winter-kernel](https://packagist.org/packages/flytachi/winter-kernel) ^4.0 —
+  the request layer that hydrates and validates the grid request
+- [flytachi/winter-ppa](https://packagist.org/packages/flytachi/winter-ppa) ^1.0 —
+  the data layer this builds on: repositories, the query builder and the paginator
+
+Both are installed for you by Composer.
 
 ## Installation
 
 ```bash
 composer require flytachi/winter-mui-data-grid
 ```
+
+### Database support
+
+PostgreSQL, MySQL and SQLite. MUI's case-insensitive string operators
+(`contains`, `notContains`, `startsWith`, `endsWith`) have no portable spelling in
+SQL — PostgreSQL has `ILIKE`, the other two don't (there it's a syntax error) — so
+the schema resolves it from the repository's driver and you write nothing:
+
+```php
+GridSchema::make(/* … */);                              // Auto — detected per connection
+GridSchema::make(/* … */)->textMatch(TextMatch::Like);  // …or pin it yourself
+```
+
+| `TextMatch` | SQL | For |
+|---|---|---|
+| `Auto` *(default)* | resolved from the repository's driver | anything |
+| `ILike` | `col ILIKE :v` | PostgreSQL |
+| `Like` | `col LIKE :v` | MySQL / SQLite (a `*_ci` collation decides the case) |
+| `Lower` | `lower(col) LIKE lower(:v)` | any engine; also folds non-ASCII |
+
+Every other operator is standard SQL and renders the same everywhere. Details:
+[Filtering → database support](docs/03-filtering.md#database-support).
 
 ---
 
@@ -72,12 +99,12 @@ A minimal "list articles" endpoint. Two tables: `articles a` joined to `authors 
 ### 1. Request
 
 Extend `MuiGridRequest`. The grid envelope (`page`, `pageSize`, `sortModel`,
-`filterModel`) is hydrated for you by the K2 request layer — add only your own
+`filterModel`) is hydrated for you by the Winter request layer — add only your own
 domain filters:
 
 ```php
-use Flytachi\Winter\K2\Http\Request\Validation\ListOf;
-use Flytachi\Winter\K2\Http\Request\Validation\Valid;
+use Flytachi\Winter\Kernel\Http\Request\Validation\ListOf;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Valid;
 use Flytachi\Winter\MuiDataGrid\Entity\MGFilterModel;
 use Flytachi\Winter\MuiDataGrid\Entity\MGSortItem;
 use Flytachi\Winter\MuiDataGrid\MuiGridRequest;
@@ -190,6 +217,7 @@ current page.
 | [Sorting](docs/04-sorting.md) | Sort model, custom ORDER BY expressions, default order. |
 | [Requests & responses](docs/05-requests-and-responses.md) | Extending `MuiGridRequest`, the entity DTOs, `MuiGridResponse`. |
 | [Recipes](docs/06-recipes.md) | Joins, subquery search, mappers, category-tree / EXISTS patterns. |
+| [Upgrading](docs/07-upgrading.md) | What changed in 3.0 and the two-line migration from 2.x. |
 
 ---
 
@@ -211,9 +239,12 @@ GridColumn::for('muiField', 'sql.column')
     ->filterable(FilterType::String)         // allow filtering, gate operators by type
     ->sortable()                             // allow sorting by sql.column
     ->sortable('lower(sql.column)')          // ...or by a custom expression
+    ->textMatch(TextMatch::Lower)            // per-column LIKE dialect override
     ->filterUsing(fn(MGFilterItem $i): ?Qb => …);  // per-column operator override
 
-GridSchema::make(GridColumn …)->defaultOrder('sql ASC');
+GridSchema::make(GridColumn …)
+    ->defaultOrder('sql ASC')                // fallback ORDER BY
+    ->textMatch(TextMatch::Like);            // LIKE dialect (default: Auto)
 ```
 
 | `FilterType` | Allowed operators |

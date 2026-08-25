@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Flytachi\Winter\MuiDataGrid;
 
-use Flytachi\Winter\K2\Ppa\Entity\RepositoryViewInterface;
-use Flytachi\Winter\K2\Unit\Pagination\Paginator;
+use Flytachi\Winter\Ppa\Entity\RepositoryViewInterface;
+use Flytachi\Winter\Ppa\Pagination\Paginator;
 use Flytachi\Winter\MuiDataGrid\Schema\GridSchema;
+use Flytachi\Winter\MuiDataGrid\Schema\TextMatch;
 
 /**
- * Server-side MUI DataGrid adapter (K2).
+ * Server-side MUI DataGrid adapter.
  *
  * Overlay-only: the caller hands in a repository that already has its
  * `SELECT`, `JOIN`s and base `WHERE` applied. {@see self::wrap()} layers the
  * request's filters (via the schema) on top with `andWhere()`, sets `ORDER BY`
  * from the schema, then delegates pagination + total count to the framework's
  * {@see Paginator::repo()} (single source of truth for the COUNT query).
+ *
+ * This is also where the schema's {@see TextMatch} mode is resolved: an unset
+ * (`Auto`) mode is read off the repository's database driver, so the
+ * case-insensitive string operators render correctly on PostgreSQL, MySQL and
+ * SQLite alike.
  *
  * ```
  * $repo = ProductRepository::instance('p')
@@ -54,7 +60,12 @@ final class MuiGrid
         GridSchema $schema,
         ?callable $mapper = null,
     ): MuiGridResponse {
-        $where = $schema->buildWhere($request->filterModel);
+        $textMatch = $schema->textMatchMode();
+        if ($textMatch === TextMatch::Auto) {
+            $textMatch = TextMatch::forRepository($repo);
+        }
+
+        $where = $schema->buildWhere($request->filterModel, $textMatch);
         if ($where->getQuery() !== '') {
             $repo->andWhere($where);
         }

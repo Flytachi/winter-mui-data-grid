@@ -7,7 +7,7 @@ made of, and the response object you return.
 
 ## `MuiGridRequest`
 
-The base request. It declares the grid envelope and is hydrated by the K2 request
+The base request. It declares the grid envelope and is hydrated by the Winter request
 layer from the JSON body.
 
 ```php
@@ -78,7 +78,7 @@ class ArticleGridRequest extends MuiGridRequest
    A `readonly class` would forbid that and force all properties immutable.
 
 5. **Your own params can carry any constraints** — `#[Positive]`, `#[Size]`, etc.
-   They're validated like any K2 request field.
+   They're validated like any Winter request field.
 
 ---
 
@@ -132,11 +132,21 @@ A string-backed enum of every supported operator (`CONTAINS = 'contains'`, …).
 It also knows how to render itself into SQL:
 
 ```php
-MGOperator::CONTAINS->toQb('a.title', 'winter');  // a.title ILIKE %winter%
+MGOperator::CONTAINS->toQb('a.title', 'winter', TextMatch::ILike);  // a.title ILIKE %winter%
+MGOperator::GTE->toQb('a.views', 1000, $mode);                      // a.views >= :v
 ```
 
-`toQb()` is what the default (non-overridden) filtering uses; you can call it from
-a custom resolver to reuse the standard behavior for some operators.
+The third argument is the resolved [`TextMatch`](03-filtering.md#database-support)
+mode — only the four case-insensitive string operators consult it; the rest render
+the same on every engine. `toQb()` is what the default (non-overridden) filtering
+uses, and a `filterUsing()` resolver receives that same mode as its **second
+argument**, so it can hand it straight back:
+
+```php
+->filterUsing(fn(MGFilterItem $i, TextMatch $m): ?Qb => $someCondition
+    ? $i->operator->toQb('coalesce(a.nick, a.name)', $i->value, $m)
+    : null)
+```
 
 ---
 

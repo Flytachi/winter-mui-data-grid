@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flytachi\Winter\MuiDataGrid\Entity;
 
 use Flytachi\Winter\Cdo\Qb;
+use Flytachi\Winter\MuiDataGrid\Schema\TextMatch;
 
 /**
  * MUI DataGrid filter operators.
@@ -53,17 +54,23 @@ enum MGOperator: string
      * Returns null when the value/operator combination produces no condition
      * (e.g. IS_ANY_OF with an empty set) so the caller can skip it.
      *
+     * Only the four case-insensitive string operators consult `$textMatch`;
+     * everything else is standard SQL and renders the same on every engine.
+     * Inside a `filterUsing()` resolver the resolved mode arrives as the second
+     * argument, so it can be forwarded straight back here.
+     *
      * @param string $column Trusted SQL column/expression (resolved from the schema).
-     * @param mixed  $value  Raw filter value from the request.
+     * @param mixed $value Raw filter value from the request.
+     * @param TextMatch $textMatch Resolved dialect mode for `LIKE`-style matching.
      */
-    public function toQb(string $column, mixed $value): ?Qb
+    public function toQb(string $column, mixed $value, TextMatch $textMatch): ?Qb
     {
         return match ($this) {
             // String
-            self::CONTAINS     => Qb::like($column, "%$value%", true),
-            self::NOT_CONTAINS => Qb::notLike($column, "%$value%", true),
-            self::STARTS_WITH  => Qb::like($column, "$value%", true),
-            self::ENDS_WITH    => Qb::like($column, "%$value", true),
+            self::CONTAINS     => $textMatch->match($column, "%$value%"),
+            self::NOT_CONTAINS => $textMatch->match($column, "%$value%", negated: true),
+            self::STARTS_WITH  => $textMatch->match($column, "$value%"),
+            self::ENDS_WITH    => $textMatch->match($column, "%$value"),
             // Equality
             self::EQUALS, self::IS, self::EQ => Qb::eq($column, $value),
             self::NOT, self::NEQ            => Qb::neq($column, $value),

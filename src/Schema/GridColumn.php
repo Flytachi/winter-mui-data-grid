@@ -47,6 +47,9 @@ final class GridColumn
     /** Custom SQL ORDER BY expression; null = order by {@see $sql}. */
     private ?string $sortExpr = null;
 
+    /** Per-column dialect override; null = inherit the schema's mode. */
+    private ?TextMatch $textMatch = null;
+
     /** @var (callable(MGFilterItem): ?Qb)|null */
     private $filterResolver = null;
 
@@ -92,11 +95,30 @@ final class GridColumn
      * The resolver receives the {@see MGFilterItem} and returns a {@see Qb}, or
      * null to fall back to the {@see FilterType} default for the operator.
      *
-     * @param callable(MGFilterItem): ?Qb $resolver
+     * A second argument carries the resolved {@see TextMatch} mode, so a resolver
+     * that wants the standard behavior for some operators can forward it to
+     * {@see MGOperator::toQb()}. Declare it only if you need it — a one-parameter
+     * closure is fine.
+     *
+     * @param callable(MGFilterItem, TextMatch): ?Qb $resolver
      */
     public function filterUsing(callable $resolver): self
     {
         $this->filterResolver = $resolver;
+        return $this;
+    }
+
+    /**
+     * Pin how this column's case-insensitive string operators render.
+     *
+     * Overrides the schema's mode for this column only — useful when one column
+     * needs `lower()` folding (a non-ASCII name on SQLite, a binary collation on
+     * MySQL) while the rest of the grid is fine with the connection's default.
+     * {@see TextMatch::Auto} means "inherit", the same as not calling this.
+     */
+    public function textMatch(TextMatch $mode): self
+    {
+        $this->textMatch = $mode;
         return $this;
     }
 
@@ -123,9 +145,11 @@ final class GridColumn
      * - Tries the per-column resolver first (if set); null falls through to the
      *   operator's default {@see MGOperator::toQb()} mapping.
      *
+     * @param MGFilterItem $item Filter instruction from the request.
+     * @param TextMatch $textMatch Schema-level mode, used unless this column pins its own.
      * @throws MuiGridException When the operator is not allowed for the type.
      */
-    public function resolveFilter(MGFilterItem $item): ?Qb
+    public function resolveFilter(MGFilterItem $item, TextMatch $textMatch): ?Qb
     {
         if ($this->filterType === null) {
             throw new MuiGridException("Column '$this->field' is not filterable");
@@ -136,13 +160,17 @@ final class GridColumn
             );
         }
 
+        $mode = $this->textMatch === null || $this->textMatch === TextMatch::Auto
+            ? $textMatch
+            : $this->textMatch;
+
         if ($this->filterResolver !== null) {
-            $custom = ($this->filterResolver)($item);
+            $custom = ($this->filterResolver)($item, $mode);
             if ($custom !== null) {
                 return $custom;
             }
         }
 
-        return $item->operator->toQb($this->sql, $item->value);
+        return $item->operator->toQb($this->sql, $item->value, $mode);
     }
 }

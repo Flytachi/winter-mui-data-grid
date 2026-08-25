@@ -83,6 +83,34 @@ This is the escape hatch for any column whose filtering needs special SQL while
 keeping the common operators on autopilot. See
 [Filtering → per-column overrides](03-filtering.md#per-column-overrides).
 
+The resolver's second argument is the resolved
+[`TextMatch`](03-filtering.md#database-support) mode, so a resolver can reuse the
+standard case-insensitive matching where it doesn't want to special-case:
+
+```php
+->filterUsing(fn(MGFilterItem $i, TextMatch $m): ?Qb => $i->operator === MGOperator::CONTAINS
+    ? $m->match("coalesce(au.nick, au.name)", "%{$i->value}%")
+    : null)
+```
+
+Declare it only if you need it — a one-parameter closure keeps working.
+
+### `->textMatch(TextMatch $mode): static`
+
+Pins how *this column's* case-insensitive string operators are spelled, overriding
+the schema's mode. Reach for it when one column needs `lower()` folding — a
+non-ASCII name on SQLite, a binary collation on MySQL — while the rest of the grid
+is fine with the connection's default.
+
+```php
+GridColumn::for('name', 'au.name')
+    ->filterable(FilterType::String)
+    ->textMatch(TextMatch::Lower);   // lower(au.name) LIKE lower(:v)
+```
+
+`TextMatch::Auto` means "inherit from the schema", the same as not calling this at
+all. Full table of modes: [Filtering → database support](03-filtering.md#database-support).
+
 ---
 
 ## `GridSchema`
@@ -105,6 +133,20 @@ GridSchema::make(/* … */)->defaultOrder('a.created_at DESC, a.id DESC');
 
 A stable default order (include a unique tiebreaker like the primary key) keeps
 pagination deterministic across pages.
+
+### `->textMatch(TextMatch $mode): static`
+
+Pins how the case-insensitive string operators (`contains`, `notContains`,
+`startsWith`, `endsWith`) are rendered for every column in the schema.
+
+```php
+GridSchema::make(/* … */)->textMatch(TextMatch::Like);
+```
+
+The default is `TextMatch::Auto`: `MuiGrid::wrap()` resolves it from the
+repository's database driver, so the same schema emits `ILIKE` on PostgreSQL and
+`LIKE` on MySQL/SQLite without you saying anything. See
+[Filtering → database support](03-filtering.md#database-support).
 
 ---
 

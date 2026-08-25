@@ -115,18 +115,22 @@ across columns) — keep it separate from the grid's structured `filterModel`:
 
 if ($request->search) {
     $s = $request->search;
+    $m = TextMatch::forRepository($repo);   // same dialect the grid will use
     $repo->andWhere(Qb::clip(Qb::or(
-        Qb::like('a.title', "%$s%", true),
-        Qb::like('a.body',  "%$s%", true),
-        Qb::like('au.name', "%$s%", true),
+        $m->match('a.title', "%$s%"),
+        $m->match('a.body',  "%$s%"),
+        $m->match('au.name', "%$s%"),
     )));
 }
 ```
 
-> Pass the pattern string to each `Qb::like(...)` so every condition gets its own
-> bound placeholder. Don't share one bind object across conditions: the count
-> query wraps your SELECT, and a reused placeholder breaks native prepared
-> statements.
+> `TextMatch::forRepository()` reads the driver off the repository, so this box
+> stays portable for free — the same reason the grid's own `contains` does. Hard-code
+> `Qb::like(..., insensitive: true)` here and the query is PostgreSQL-only.
+
+> Pass the pattern string to each match so every condition gets its own bound
+> placeholder. Don't share one bind object across conditions: the count query wraps
+> your SELECT, and a reused placeholder breaks native prepared statements.
 
 ---
 
@@ -220,4 +224,4 @@ fetches, producing duplicates or skips as the user pages.
 ---
 
 See also: [Schema](02-schema.md) · [Filtering](03-filtering.md) · [Sorting](04-sorting.md) ·
-[Requests & responses](05-requests-and-responses.md).
+[Requests & responses](05-requests-and-responses.md) · [Upgrading](07-upgrading.md).

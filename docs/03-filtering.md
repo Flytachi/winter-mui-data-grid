@@ -41,8 +41,8 @@ frontend.
 
 | Operator | SQL produced |
 |---|---|
-| `contains` / `notContains` | `col ILIKE %v%` / `col NOT ILIKE %v%` |
-| `startsWith` / `endsWith` | `col ILIKE v%` / `col ILIKE %v` |
+| `contains` / `notContains` | `col LIKE %v%` / `col NOT LIKE %v%` \* |
+| `startsWith` / `endsWith` | `col LIKE v%` / `col LIKE %v` \* |
 | `equals` / `is` / `=` | `col = :v` |
 | `not` / `!=` | `col != :v` |
 | `>` / `after` | `col > :v` |
@@ -52,8 +52,57 @@ frontend.
 | `isAnyOf` | `col IN (:v1, :v2, …)` (skipped if the set is empty) |
 | `isEmpty` / `isNotEmpty` | `col IS NULL` / `col IS NOT NULL` |
 
-`ILIKE` is PostgreSQL case-insensitive matching. Values are always bound as
-parameters — never interpolated.
+\* The four case-insensitive operators are spelled per the schema's
+[`TextMatch`](#database-support) mode — `ILIKE` on PostgreSQL, `LIKE` on
+MySQL/SQLite, `lower(col) LIKE` when folded. Values are always bound as
+parameters — never interpolated into the SQL string.
+
+### Database support
+
+`ILIKE` is PostgreSQL's case-insensitive `LIKE`. MySQL and SQLite have no such
+operator — there it is a **syntax error**, not a slower query. Since MUI's
+`contains`, `notContains`, `startsWith` and `endsWith` are case-insensitive by
+definition, the right spelling depends on the connection, and the schema resolves
+it for you.
+
+| `TextMatch` | SQL for `contains` | For |
+|---|---|---|
+| `Auto` *(default)* | resolved from the repository's driver | anything |
+| `ILike` | `col ILIKE :v` | PostgreSQL |
+| `Like` | `col LIKE :v` | MySQL / SQLite — the collation decides the case |
+| `Lower` | `lower(col) LIKE lower(:v)` | any engine; also folds non-ASCII |
+
+`Auto` reads the PDO driver off the repository handed to `MuiGrid::wrap()`
+(`pgsql` → `ILike`, `mysql`/`sqlite` → `Like`, anything else → `Lower`). The
+config is already memoized by the connection pool, so this is a lookup, never a
+new connection. Nothing to configure:
+
+```php
+$schema = GridSchema::make(
+    GridColumn::for('title', 'a.title')->filterable(FilterType::String)->sortable(),
+);   // ILIKE on PostgreSQL, LIKE on MySQL/SQLite — same code
+```
+
+Pin it when detection can't know better — a binary MySQL collation where `LIKE`
+is case-*sensitive*, an exotic driver, or a grid built without a live pool:
+
+```php
+GridSchema::make(/* … */)->textMatch(TextMatch::Lower);   // whole schema
+
+GridColumn::for('name', 'au.name')                       // just this column
+    ->filterable(FilterType::String)
+    ->textMatch(TextMatch::Lower);
+```
+
+`Lower` folds both sides — SQL `lower()` on the column, `mb_strtolower()` on the
+pattern — so it also fixes non-ASCII matching where `LIKE` is only ASCII-blind
+(SQLite's default). It's the portable choice, at the cost of an expression index:
+plain `LIKE 'x%'` can use a btree index, `lower(col) LIKE 'x%'` needs one on
+`lower(col)`. For `contains` the point is moot — a leading `%` is unindexable on
+every engine.
+
+Every other operator — `=`, `!=`, `>`, `>=`, `<`, `<=`, `IN`, `IS NULL`,
+`IS NOT NULL` — is standard SQL and renders identically everywhere.
 
 ---
 
@@ -95,7 +144,7 @@ status column compared only by equality fits `String`; a timestamp fits `Date`.
   ] }
 ```
 
-→ `(a.title ILIKE %sql% OR au.name ILIKE %sql%)`
+→ `(a.title LIKE %sql% OR au.name LIKE %sql%)` — or `ILIKE`, per the resolved mode
 
 `and` (the default) joins with `AND`. The value is validated — only
 `and`/`or` (any case) is accepted.
@@ -125,7 +174,7 @@ GridColumn::for('authorName', 'au.name')
         // "no author" must test the FK id — au.name is NULL via the LEFT JOIN
         MGOperator::IS_EMPTY     => Qb::isNull('a.author_id'),
         MGOperator::IS_NOT_EMPTY => Qb::isNotNull('a.author_id'),
-        // contains / equals / … → fall back to ILIKE on au.name
+        // contains / equals / … → fall back to the default match on au.name
         default                  => null,
     });
 ```

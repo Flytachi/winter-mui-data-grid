@@ -54,15 +54,15 @@ client can never reach a column you didn't expose.
 
 Every grid endpoint has a request class extending `MuiGridRequest`. The base class
 already declares `page`, `pageSize`, `sortModel` and `filterModel` and they are
-hydrated automatically by the K2 request layer. You only add your **own** domain
+hydrated automatically by the Winter request layer. You only add your **own** domain
 filters (things that are not grid columns — e.g. a fixed `authorId` scope).
 
 ```php
 namespace App\Article;
 
-use Flytachi\Winter\K2\Http\Request\Validation\ListOf;
-use Flytachi\Winter\K2\Http\Request\Validation\Positive;
-use Flytachi\Winter\K2\Http\Request\Validation\Valid;
+use Flytachi\Winter\Kernel\Http\Request\Validation\ListOf;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Positive;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Valid;
 use Flytachi\Winter\MuiDataGrid\Entity\MGFilterModel;
 use Flytachi\Winter\MuiDataGrid\Entity\MGSortItem;
 use Flytachi\Winter\MuiDataGrid\MuiGridRequest;
@@ -172,11 +172,11 @@ class ArticleService
 ## Step 4 — the controller
 
 ```php
-use Flytachi\Winter\K2\Http\Request\Annotation\RequestJson;
-use Flytachi\Winter\K2\Http\Request\Validation\Valid;
-use Flytachi\Winter\K2\Http\Response\ResponseEntity;
-use Flytachi\Winter\K2\Route\Annotation\PostMapping;
-use Flytachi\Winter\K2\Route\Annotation\RequestMapping;
+use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestJson;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Valid;
+use Flytachi\Winter\Kernel\Http\Response\ResponseEntity;
+use Flytachi\Winter\Kernel\Route\Annotation\PostMapping;
+use Flytachi\Winter\Kernel\Route\Annotation\RequestMapping;
 
 #[RequestMapping('articles')]
 class ArticleController
