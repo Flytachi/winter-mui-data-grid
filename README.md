@@ -1,8 +1,8 @@
 # Winter MUI Data Grid
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/flytachi/winter-mui-data-grid.svg)](https://packagist.org/packages/flytachi/winter-mui-data-grid)
+[![PHP Version Require](https://img.shields.io/packagist/php-v/flytachi/winter-mui-data-grid.svg?style=flat-square)](https://packagist.org/packages/flytachi/winter-mui-data-grid)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/php-%3E%3D8.4-blue.svg)](https://www.php.net)
 
 Server-side adapter that connects [MUI X DataGrid](https://mui.com/x/react-data-grid/)
 to the [Winter Framework](https://winterframe.net).
@@ -27,19 +27,26 @@ return MuiGrid::wrap($repo, $request, $schema)->toArray();
 
 ## Requirements
 
-- PHP >= 8.4
-- [flytachi/winter-kernel](https://packagist.org/packages/flytachi/winter-kernel) ^4.0 —
+- [flytachi/winter-kernel](https://packagist.org/packages/flytachi/winter-kernel) —
   the request layer that hydrates and validates the grid request
-- [flytachi/winter-ppa](https://packagist.org/packages/flytachi/winter-ppa) ^1.0 —
+- [flytachi/winter-ppa](https://packagist.org/packages/flytachi/winter-ppa) —
   the data layer this builds on: repositories, the query builder and the paginator
 
-Both are installed for you by Composer.
+| This package | winter-kernel | winter-ppa | PHP |
+|---|---|---|---|
+| `3.x` | `^4.0` | `^1.0` | `>= 8.4` |
+| `2.x` | `^3.0` | *(shipped inside the kernel)* | `>= 8.4` |
+
+Coming from 2.x? The namespaces moved with Winter 4 — see
+[Upgrading](docs/07-upgrading.md).
 
 ## Installation
 
 ```bash
 composer require flytachi/winter-mui-data-grid
 ```
+
+Requires PHP **8.4+**; both Winter packages are installed for you by Composer.
 
 ### Database support
 

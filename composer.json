@@ -3,11 +3,9 @@
     "description": "Server-side MUI DataGrid adapter for the Winter Framework — declarative schema: pagination, filtering, sorting and column whitelisting out of the box.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["winter", "mui", "datagrid", "pagination", "server-side", "filter", "sort"],
-    "homepage": "https://winterframe.net",
-    "support": {
-        "source": "https://github.com/flytachi/winter-mui-data-grid",
-        "docs": "https://winterframe.net/docs/mui-data-grid"
+    "scripts": {
+        "cs-check": "phpcs .",
+        "cs-fix": "phpcbf ."
     },
     "autoload": {
         "psr-4": {
@@ -22,10 +20,33 @@
     "require-dev": {
         "squizlabs/php_codesniffer": "@stable"
     },
+    "suggest": {
+        "ext-pdo": "Required by the CDO driver the data layer works through."
+    },
+    "homepage": "https://winterframe.net",
+    "support": {
+        "issues": "https://github.com/flytachi/winter-mui-data-grid/issues",
+        "source": "https://github.com/flytachi/winter-mui-data-grid",
+        "docs": "https://winterframe.net/packages/mui-data-grid"
+    },
+    "keywords": [
+        "php",
+        "mui",
+        "mui-x",
+        "datagrid",
+        "data-grid",
+        "react",
+        "server-side",
+        "pagination",
+        "filtering",
+        "sorting",
+        "query-builder",
+        "winter"
+    ],
     "authors": [
         {
             "name": "Flytachi",
-            "email": "jasur.rakhmatov03@gmail.com"
+            "email": "jason.khan.x@gmail.com"
         }
     ]
 }
