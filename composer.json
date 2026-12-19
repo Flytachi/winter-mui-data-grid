@@ -15,7 +15,7 @@
     "require": {
         "php": ">=8.4",
         "flytachi/winter-kernel": "^4.0",
-        "flytachi/winter-ppa": "^1.0"
+        "flytachi/winter-ppa": "^1.0 || ^2.0"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "@stable"
